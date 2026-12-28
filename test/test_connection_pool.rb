@@ -321,6 +321,25 @@ class TestConnectionPool < Minitest::Test
     assert_equal 1, pool.available
   end
 
+  def test_discard_without_checkout
+    created = 0
+    pool = ConnectionPool.new(timeout: 0, size: 1) { created += 1 }
+
+    e = assert_raises(ConnectionPool::Error) { pool.discard_current_connection }
+    assert_equal "no connections are checked out", e.message
+
+    # The failed discard must not poison the next checkout in this thread.
+    assert_equal 1, pool.with { |conn| conn }
+    assert_equal 1, pool.idle
+    assert_equal 1, pool.with { |conn| conn }
+    assert_equal 1, created
+
+    # Discarding after checkin is likewise an error, not a deferred discard.
+    assert_raises(ConnectionPool::Error) { pool.discard_current_connection }
+    assert_equal 1, pool.with { |conn| conn }
+    assert_equal 1, created
+  end
+
   def test_returns_value
     pool = ConnectionPool.new(timeout: 0, size: 1) { Object.new }
     assert_equal 1, pool.with { |o| 1 }
