@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ruby: ["3.2", "3.3", "3.4", "4.0", "jruby"]
+        ruby: ["3.2", "3.3", "3.4", "4.0", "4.1", "jruby"]
         experimental: [false]
         include:
         - ruby: "truffleruby"
