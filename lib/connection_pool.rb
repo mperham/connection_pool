@@ -113,6 +113,8 @@ class ConnectionPool
   #     end
   #   end
   def discard_current_connection(&block)
+    raise ConnectionPool::Error, "no connections are checked out" unless ::Thread.current[@key_count]
+
     ::Thread.current[@discard_key] = block || proc { |conn| conn }
   end
 
